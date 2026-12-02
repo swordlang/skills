@@ -31,13 +31,13 @@ jobs:
         with:
           repository: swordlang/sword
           ref: ${{ matrix.sword }}
-          path: sword
+          path: compiler
       - name: Tools
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang libssl-dev
       - name: Build shield
-        run: make -C sword -j4
+        run: make -C compiler -j4
       - name: Check the skill
-        run: SHIELD="$PWD/sword/shield" scripts/check.sh
+        run: SHIELD="$PWD/compiler/shield" scripts/check.sh
