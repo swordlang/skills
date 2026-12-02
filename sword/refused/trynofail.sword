@@ -1,0 +1,8 @@
+// refused: 'try' needs a value that can fail
+func one() int {
+    return 1
+}
+func main() !int {
+    x := try one()
+    return x
+}

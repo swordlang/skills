@@ -1,0 +1,5 @@
+// refused: undefined identifier 'u64'
+func main() int {
+    n := 0u64
+    return 0
+}

@@ -1,0 +1,16 @@
+// refused: while it is already written concurrently
+// One task given the same memory twice, one of them to write: the checker
+// compares a spawn's arguments with each other as with any other task's.
+func mix(mut a []i64, b []i64) {
+    for k in 0..a.len {
+        a[k] = a[k] + b[k]
+    }
+}
+
+func main() int {
+    mut buf := [8]i64{}
+    scope {
+        spawn mix(buf[0..4], buf[..])
+    }
+    return 0
+}

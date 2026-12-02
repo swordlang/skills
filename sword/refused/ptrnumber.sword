@@ -1,0 +1,7 @@
+// refused: cannot convert *i64 to u64
+// A pointer is not a number; a slice's address is u64(xs.ptr).
+func main() int {
+    mut x := i64(0)
+    p := &x
+    return int(u64(p) % 7)
+}

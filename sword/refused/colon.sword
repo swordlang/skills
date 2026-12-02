@@ -1,0 +1,5 @@
+// refused: expected an expression, found :
+func main() int {
+    n: u64 = 0
+    return 0
+}

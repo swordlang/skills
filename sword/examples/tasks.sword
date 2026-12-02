@@ -1,0 +1,69 @@
+// expect-output: 128 4950 3
+// Tasks live inside a scope, and its closing brace waits for them. The
+// compiler refuses two tasks on the same memory unless both only read or each
+// has its own piece of a chunks partition; atomic and shared are the ways to
+// let several of them change one thing.
+import "std/io"
+import "std/mem"
+
+func fill(mut xs []i64, v i64) {
+    for i in 0..xs.len {
+        xs[i] = v
+    }
+}
+
+func tally(xs []i64, hits *atomic[u64]) {
+    for x in xs {
+        if x > 1 {
+            hits.Add(1)
+        }
+    }
+}
+
+struct Log {
+    lines u64
+}
+
+func note(log *shared[Log]) {
+    lock l := log {
+        l.lines += 1
+    }
+}
+
+func main() !int {
+    mut backing := [4096]u8{}
+    mut arena := mem.NewArena(backing[..])
+    mut data := mem.Alloc[i64](&arena, 64) orelse return error.OutOfMemory
+
+    scope {
+        for part in data.chunks(16) {
+            spawn fill(part, 2)       // one task per piece
+        }
+    }
+
+    mut total i64 = 0
+    for x in data {
+        total += x
+    }
+
+    mut sum i64 = 0
+    parallel for i in 0..100 reduce(+: sum) {
+        sum += i64(i)
+    }
+
+    mut hits := atomic[u64](0)
+    mut log := shared[Log](Log{lines: 0})
+    scope {
+        spawn tally(data[0..32], &hits)    // both only read data
+        spawn tally(data[32..64], &hits)
+        spawn note(&log)
+        spawn note(&log)
+        spawn note(&log)
+    }
+    mut lines u64 = 0
+    lock l := &log {
+        lines = l.lines
+    }
+    try io.Printf("{} {} {}\n", total, sum, lines)
+    return 0
+}

@@ -1,0 +1,43 @@
+name: check
+
+# The skill says it is written for one release of Sword, and has to be true
+# there. Against develop it runs too, every week, so that a change in the
+# language shows up here before the release that carries it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.sword }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.sword == 'develop' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        sword: [v0.4.4, develop]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: swordlang/sword
+          ref: ${{ matrix.sword }}
+          path: sword
+      - name: Tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libssl-dev
+      - name: Build shield
+        run: make -C sword -j4
+      - name: Check the skill
+        run: SHIELD="$PWD/sword/shield" scripts/check.sh

@@ -1,0 +1,22 @@
+package stack
+
+import "std/testing"
+
+func TestPushPop(mut t *testing.T) !void {
+    mut s := New()
+    try s.Push(1)
+    try s.Push(2)
+    t.Equal(s.Len(), 2)
+    t.Equal(try s.Pop(), 2)       // records a failure and carries on
+    t.Equal(try s.Pop(), 1)
+    try t.Must(s.Len(), 0)        // stops the test
+}
+
+func TestEmpty(mut t *testing.T) !void {
+    mut s := New()
+    got := s.Pop() catch |e| {
+        t.Equal(nameof(e), "Empty")
+        return
+    }
+    t.Failf("popped {} from an empty stack", got)
+}

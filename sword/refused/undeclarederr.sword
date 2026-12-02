@@ -1,0 +1,7 @@
+// refused: no error named
+func f() !int {
+    return error.Nope
+}
+func main() int {
+    return 0
+}

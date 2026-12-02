@@ -1,0 +1,7 @@
+// refused: expected a field name
+struct P {
+    a int,
+}
+func main() int {
+    return 0
+}

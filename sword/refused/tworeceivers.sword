@@ -1,0 +1,28 @@
+// refused: through 'ch', while it is already
+// A channel of slices hands memory to whoever receives, to write; two
+// receivers of one channel could be handed the same memory twice.
+import "std/mem"
+
+struct Box {
+    xs []i64
+}
+
+func take(ch chan[Box]) {
+    for mut b := <-ch {
+        b.xs[0] = 1
+    }
+}
+
+func main() !int {
+    mut backing := [1024]u8{}
+    mut arena := mem.NewArena(backing[..])
+    mut buf := mem.Alloc[i64](&arena, 4) orelse return 1
+    mut ch := try chan[Box](&arena, 1)
+    try ch <- Box{xs: buf}
+    close(ch)
+    scope {
+        spawn take(ch)
+        spawn take(ch)
+    }
+    return 0
+}

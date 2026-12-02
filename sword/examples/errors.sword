@@ -1,0 +1,53 @@
+// expect-output: 7 0 Empty the stack is empty 5
+// Errors are declared, returned, and then propagated with try, replaced with
+// catch, or handled. Optionals are ?T, unwrapped with orelse or if.
+import "std/io"
+
+error Empty = "the stack is empty"
+
+struct Stack {
+    items [8]i64
+    n     int
+}
+
+func (mut s *Stack) Push(v i64) !void {
+    if s.n == 8 {
+        return error.Empty
+    }
+    s.items[s.n] = v
+    s.n += 1
+}
+
+func (mut s *Stack) Pop() !i64 {
+    if s.n == 0 {
+        return error.Empty
+    }
+    s.n -= 1
+    return s.items[s.n]
+}
+
+func find(xs []i64, want i64) ?u64 {
+    for i in 0..xs.len {
+        if xs[i] == want {
+            return i
+        }
+    }
+    return nil
+}
+
+func main() !int {
+    mut s := Stack{items: [8]i64{}, n: 0}
+    try s.Push(7)
+    top := try s.Pop()           // propagate a failure to the caller
+    none := s.Pop() catch 0      // or put a value in its place
+    mut seen := ""
+    mut why := ""
+    s.Pop() catch |e| {          // or look at it
+        seen = nameof(e)
+        why = e.Message()
+    }
+    xs := [3]i64{4, 5, 6}
+    at := find(xs[..], 6) orelse 0
+    try io.Printf("{} {} {} {} {}\n", top, none, seen, why, at + 3)
+    return 0
+}

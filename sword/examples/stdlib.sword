@@ -1,0 +1,53 @@
+// expect-output: 3 ada true {"name":"ada","n":7} ada 7
+// The common packages: arguments and environment, files, strings, time and
+// JSON. Each call that needs memory names the allocator it takes it from.
+import "std/bytes"
+import "std/fs"
+import "std/io"
+import "std/json"
+import "std/mem"
+import "std/os"
+import "std/strings"
+import "std/time"
+
+func main() !int {
+    mut backing := [65536]u8{}
+    mut arena := mem.NewArena(backing[..])
+    start := time.Now()
+
+    mut room := [8]string{}
+    args := os.Args(room[..])               // args[0] is the program
+    home := os.EnvOr("SWORD_EXAMPLE_HOME", "/tmp")
+    if level := os.Env("SWORD_EXAMPLE_LEVEL") {
+        try io.Println("level", level)
+    }
+
+    mut name := [64]u8{}
+    path := try fs.TempPath("sword-example", name[..])
+    try fs.WriteAll(path, []u8("  ada  \n"))
+    back := try fs.ReadAll(path, &arena)
+    try fs.Remove(path)
+    who := strings.TrimSpace(string(back))
+    n := try strings.ParseU64("3")
+
+    mut out := try bytes.New(&arena, 64)
+    mut w := json.NewWriter(&out)
+    w.BeginObject()
+    w.Key("name")
+    w.Str(who)
+    w.Key("n")
+    w.Int(7)
+    w.EndObject()
+    try w.Err()
+
+    doc := try json.Parse([]u8(out.Str()), &arena)
+    root := doc.Root()
+    again := doc.GetText(root, "name")
+    seven := doc.GetNumber(root, "n", 0.0)
+
+    took := time.Since(start)
+    ok := args.len >= 1 && home.len > 0 && took.AsMillis() >= 0
+    try io.Printf("{} {} {} {} {} {}\n", n, who, ok, out.Str(), again,
+                  i64(seven))
+    return 0
+}

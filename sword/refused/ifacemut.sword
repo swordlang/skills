@@ -1,0 +1,16 @@
+// refused: writes through its receiver, but Pusher does not say it may; declare it 'mut Push' in the interface
+interface Pusher {
+    Push(v i64)
+}
+struct Box {
+    v i64
+}
+func (mut b *Box) Push(v i64) {
+    b.v = v
+}
+func main() int {
+    mut b := Box{v: 0}
+    p Pusher = &b
+    p.Push(1)
+    return 0
+}

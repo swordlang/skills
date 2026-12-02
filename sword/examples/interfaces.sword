@@ -1,0 +1,33 @@
+// expect: 6
+// An interface is satisfied by a pointer. A method that writes through its
+// receiver is `mut` in the interface too, and only a `mut` interface value
+// can call it.
+interface Counter {
+    mut Add(n i64)
+    Total() i64
+}
+
+struct Sum {
+    total i64
+}
+
+func (mut s *Sum) Add(n i64) {
+    s.total += n
+}
+
+func (s *Sum) Total() i64 {
+    return s.total
+}
+
+func count(mut c Counter, xs []i64) i64 {
+    for x in xs {
+        c.Add(x)
+    }
+    return c.Total()
+}
+
+func main() int {
+    mut s := Sum{total: 0}
+    xs := [3]i64{1, 2, 3}
+    return int(count(&s, xs[..]))
+}

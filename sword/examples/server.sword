@@ -1,0 +1,28 @@
+// build-only: it serves until it is stopped
+// An HTTP server. A handler is an interface, so it can carry state, and it is
+// handed over as a pointer.
+import "std/http"
+import "std/strings"
+
+struct Router {
+    greeting string
+}
+
+func (r *Router) Serve(req *http.Request, mut res *http.Response) !void {
+    if strings.Equal(req.Path, "/health") {
+        res.Text(200, "ok")
+        return
+    }
+    if strings.Equal(req.Path, "/") {
+        res.Text(200, r.greeting)
+        return
+    }
+    res.Text(404, "not found")
+}
+
+func main() !int {
+    mut server := try http.Listen(8080)
+    mut router := Router{greeting: "hello\n"}
+    try server.Serve(&router)
+    return 0
+}

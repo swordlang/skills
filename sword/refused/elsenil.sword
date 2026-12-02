@@ -1,0 +1,8 @@
+// refused: 'else nil' is written '...nil'
+struct Opt {
+    body ?[]u8
+}
+func main() int {
+    o := Opt{else nil}
+    return 0
+}

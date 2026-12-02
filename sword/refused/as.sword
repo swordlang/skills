@@ -1,0 +1,6 @@
+// refused: undefined identifier 'as'
+func main() int {
+    x := 1
+    y := x as f64
+    return 0
+}

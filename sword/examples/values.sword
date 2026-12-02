@@ -1,0 +1,38 @@
+// expect-output: 3 2.5 18 point(1, 2) north
+// Bindings, conversions, structs, enums and switch.
+import "std/io"
+
+struct Point {
+    x i64
+    y i64
+}
+
+enum Heading {
+    North
+    South
+}
+
+func name(h Heading) string {
+    switch h {
+    case Heading.North:
+        return "north"
+    case Heading.South:
+        return "south"
+    }
+}
+
+func main() !int {
+    x := 1                  // immutable; an untyped integer is int (i64)
+    mut y := 2              // mutable
+    y += x
+    n u64 = 5               // name, type, value
+    mut sum u64 = 0
+    for i in 0..n {         // i is a u64, like n
+        sum += i
+    }
+    half := f64(n) / 2.0    // a conversion is a call
+    p := Point{x: 1, y: 2}  // a literal names every field
+    try io.Printf("{} {} {} point({}, {}) {}\n", y, half, sum + 8, p.x, p.y,
+                  name(Heading.North))
+    return 0
+}

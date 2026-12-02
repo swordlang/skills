@@ -1,0 +1,34 @@
+// A package with its tests beside it: `shield test stack` runs them.
+package stack
+
+error Full = "the stack is full"
+error Empty = "the stack is empty"
+
+struct Stack {
+    items [16]i64
+    n     u64
+}
+
+func New() Stack {
+    return Stack{items: [16]i64{}, n: 0}
+}
+
+func (mut s *Stack) Push(v i64) !void {
+    if s.n == 16 {
+        return error.Full
+    }
+    s.items[s.n] = v
+    s.n += 1
+}
+
+func (mut s *Stack) Pop() !i64 {
+    if s.n == 0 {
+        return error.Empty
+    }
+    s.n -= 1
+    return s.items[s.n]
+}
+
+func (s *Stack) Len() u64 {
+    return s.n
+}

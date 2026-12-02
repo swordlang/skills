@@ -1,0 +1,9 @@
+// refused: cannot be discarded
+error E
+func f() !int {
+    return error.E
+}
+func main() int {
+    f()
+    return 0
+}

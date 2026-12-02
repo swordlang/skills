@@ -1,0 +1,27 @@
+// refused: while it is already written concurrently
+// After put(&b, buf[..]), b reaches buf: the call's body said so.
+struct Box {
+    xs []i64
+}
+
+func put(mut b *Box, xs []i64) {
+    b.xs = xs
+}
+
+func fill(mut a []i64) {
+    for k in 0..a.len {
+        a[k] = 1
+    }
+}
+
+func main() int {
+    mut buf := [4]i64{}
+    mut b := Box{xs: buf[0..0]}
+    mut other := [4]i64{}
+    put(&b, other[..])
+    scope {
+        spawn fill(b.xs)
+        spawn fill(other[..])
+    }
+    return int(buf[0])
+}

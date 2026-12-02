@@ -1,0 +1,33 @@
+// build-only: it serves until it is stopped
+// Routing by method and path with http.Mux; {id} is one path segment.
+import "std/http"
+
+struct Users {
+    seen u64
+}
+
+func (h *Users) Serve(req *http.Request, mut res *http.Response) !void {
+    res.Printf("user {}\n", req.Param("id"))
+}
+
+struct Health {
+    started i64
+}
+
+func (h *Health) Serve(req *http.Request, mut res *http.Response) !void {
+    res.Text(200, "ok\n")
+}
+
+func main() !int {
+    mut users := Users{seen: 0}
+    mut health := Health{started: 0}
+
+    mut mux := http.NewMux()
+    try mux.Get("/health", &health)
+    try mux.Get("/users/{id}", &users)
+    try mux.Post("/users", &users)
+
+    mut server := try http.Listen(8080)
+    try server.Serve(&mux)
+    return 0
+}

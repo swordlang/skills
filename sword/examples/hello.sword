@@ -1,0 +1,9 @@
+// expect-output: hello, 42 1.5 true
+// The smallest program that talks: main returns the exit status, and `!`
+// lets it fail, which printing can.
+import "std/io"
+
+func main() !int {
+    try io.Println("hello,", 42, 1.5, true)
+    return 0
+}

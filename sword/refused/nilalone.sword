@@ -1,0 +1,8 @@
+// refused: 'nil' alone is written 'Opt{...nil}'
+struct Opt {
+    body ?[]u8
+}
+func main() int {
+    o := Opt{nil}
+    return 0
+}

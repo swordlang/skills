@@ -1,0 +1,5 @@
+// refused: unexpected character
+func main() int {
+    c := 'a'
+    return 0
+}

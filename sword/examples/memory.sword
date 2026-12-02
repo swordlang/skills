@@ -1,0 +1,23 @@
+// expect-output: ab 64
+// Nothing allocates behind your back: whatever needs memory takes an
+// Allocator. An arena over a stack buffer is the usual one.
+import "std/io"
+import "std/mem"
+import "std/strings"
+
+func squares(mut a mem.Allocator, n u64) ![]i64 {
+    mut xs := mem.Alloc[i64](a, n) orelse return error.OutOfMemory
+    for i in 0..n {
+        xs[i] = i64(i) * i64(i)
+    }
+    return xs
+}
+
+func main() !int {
+    mut backing := [4096]u8{}
+    mut arena := mem.NewArena(backing[..])
+    joined := try strings.Concat(&arena, "a", "b")
+    xs := try squares(&arena, 16)
+    try io.Printf("{} {}\n", joined, xs[8])
+    return 0
+}

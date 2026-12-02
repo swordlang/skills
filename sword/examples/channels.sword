@@ -1,0 +1,32 @@
+// expect-output: sum of squares: 285
+// A channel is a queue between tasks; its memory comes from an allocator.
+// `<-ch` gives ?T, nil once the channel is closed and empty.
+import "std/io"
+import "std/mem"
+
+func worker(jobs chan[u64], mut sum *atomic[u64]) !void {
+    for job := <-jobs {
+        sum.Add(job * job)
+    }
+}
+
+func fill(jobs chan[u64]) !void {
+    for i in 0..10 {
+        try jobs <- u64(i)
+    }
+    close(jobs)
+}
+
+func main() !int {
+    mut backing := [16384]u8{}
+    mut arena := mem.NewArena(backing[..])
+    mut jobs := try chan[u64](&arena, 4)
+    mut sum := atomic[u64](0)
+    scope {
+        spawn worker(jobs, &sum)
+        spawn worker(jobs, &sum)
+        spawn fill(jobs)
+    }
+    try io.Printf("sum of squares: {}\n", sum.Load())
+    return 0
+}
